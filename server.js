@@ -1,4 +1,5 @@
 const express = require("express");
+const path = require("path");
 const espn = require("./espn");
 
 const app = express();
@@ -11,7 +12,7 @@ const GROQ_MODELS = [
 ];
 
 app.use(express.json());
-app.use(express.static(__dirname));
+app.use(express.static(path.join(__dirname, "public")));
 
 const TOOLS = [
     {
