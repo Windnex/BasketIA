@@ -11,7 +11,9 @@ function getIndexHtml() {
     if (cachedIndexHtml) return cachedIndexHtml;
     const candidates = [
         path.join(__dirname, "public", "index.html"),
-        path.join(process.cwd(), "public", "index.html")
+        path.join(__dirname, "index.html"),
+        path.join(process.cwd(), "public", "index.html"),
+        path.join(process.cwd(), "index.html")
     ];
     for (const filePath of candidates) {
         if (fs.existsSync(filePath)) {
