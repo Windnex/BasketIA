@@ -5,7 +5,22 @@ const espn = require("./espn");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const INDEX_HTML = fs.readFileSync(path.join(__dirname, "public", "index.html"), "utf8");
+
+let cachedIndexHtml = null;
+function getIndexHtml() {
+    if (cachedIndexHtml) return cachedIndexHtml;
+    const candidates = [
+        path.join(__dirname, "public", "index.html"),
+        path.join(process.cwd(), "public", "index.html")
+    ];
+    for (const filePath of candidates) {
+        if (fs.existsSync(filePath)) {
+            cachedIndexHtml = fs.readFileSync(filePath, "utf8");
+            return cachedIndexHtml;
+        }
+    }
+    return null;
+}
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 const GROQ_MODELS = [
     "openai/gpt-oss-120b",
@@ -17,7 +32,11 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
 
 app.get(["/", "/index.html"], (req, res) => {
-    res.type("html").send(INDEX_HTML);
+    const html = getIndexHtml();
+    if (!html) {
+        return res.status(404).send("No se encontró public/index.html en el despliegue.");
+    }
+    res.type("html").send(html);
 });
 
 const TOOLS = [
