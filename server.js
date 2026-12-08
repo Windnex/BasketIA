@@ -14,6 +14,10 @@ const GROQ_MODELS = [
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
 
+app.get("/", (req, res) => {
+    res.sendFile(path.join(__dirname, "public", "index.html"));
+});
+
 const TOOLS = [
     {
         type: "function",
@@ -264,6 +268,10 @@ app.post("/api/chat", async (req, res) => {
     }
 });
 
-app.listen(PORT, () => {
-    console.log(`BasketIA funcionando en http://localhost:${PORT} (ESPN en tiempo real hasta ${espn.formatSeasonLabel(espn.getCurrentNbaSeasonYear())})`);
-});
+if (require.main === module) {
+    app.listen(PORT, () => {
+        console.log(`BasketIA funcionando en http://localhost:${PORT} (ESPN en tiempo real hasta ${espn.formatSeasonLabel(espn.getCurrentNbaSeasonYear())})`);
+    });
+}
+
+module.exports = app;
