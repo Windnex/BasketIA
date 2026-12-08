@@ -1,9 +1,11 @@
 const express = require("express");
+const fs = require("fs");
 const path = require("path");
 const espn = require("./espn");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const INDEX_HTML = fs.readFileSync(path.join(__dirname, "public", "index.html"), "utf8");
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 const GROQ_MODELS = [
     "openai/gpt-oss-120b",
@@ -14,8 +16,8 @@ const GROQ_MODELS = [
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
 
-app.get("/", (req, res) => {
-    res.sendFile(path.join(__dirname, "public", "index.html"));
+app.get(["/", "/index.html"], (req, res) => {
+    res.type("html").send(INDEX_HTML);
 });
 
 const TOOLS = [
